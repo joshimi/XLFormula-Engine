@@ -1,5 +1,5 @@
 extern crate xlformula_engine;
-use chrono::{format::ParseError, DateTime, FixedOffset};
+use jiff::{civil, tz::TimeZone};
 use std::{fmt::Debug, str::FromStr};
 use xlformula_engine::{
     calculate, parse_formula,
@@ -7,7 +7,7 @@ use xlformula_engine::{
     NoCustomFunction, NoReference,
 };
 
-fn main() -> Result<(), ParseError> {
+fn main() -> Result<(), jiff::Error> {
     println!("========== f32 ==========");
     demo::<f32>()?;
     println!("========== f64 ==========");
@@ -15,7 +15,7 @@ fn main() -> Result<(), ParseError> {
     Ok(())
 }
 
-fn demo<N>() -> Result<(), ParseError>
+fn demo<N>() -> Result<(), jiff::Error>
 where
     N: XlNum,
     <N as FromStr>::Err: Debug,
@@ -133,11 +133,15 @@ where
     let result = calculate::calculate_formula(formula, None::<NoReference<N>>);
     println!("Result is {}", calculate::result_to_string(result)); // error (#ARG!)
 
-    let start: DateTime<FixedOffset> = DateTime::parse_from_rfc3339("2019-03-01T02:00:00.000Z")?;
-    let end: DateTime<FixedOffset> = DateTime::parse_from_rfc3339("2019-08-30T02:00:00.000Z")?;
+    let start = civil::date(2019, 3, 1)
+        .at(2, 0, 0, 0)
+        .to_zoned_datetime(TimeZone::UTC)?;
+    let end = civil::date(2019, 8, 30)
+        .at(2, 0, 0, 0)
+        .to_zoned_datetime(TimeZone::UTC)?;
     let data_function = |s: String| match s.as_str() {
-        "start" => types::Value::Date(start),
-        "end" => types::Value::Date(end),
+        "start" => types::Value::Date(start.clone()),
+        "end" => types::Value::Date(end.clone()),
         _ => types::Value::Error(types::Error::Value),
     };
 

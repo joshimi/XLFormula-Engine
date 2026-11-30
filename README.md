@@ -195,17 +195,16 @@ Date:
 use xlformula_engine::calculate;
 use xlformula_engine::parse_formula;
 use xlformula_engine::types;
-use chrono::format::ParseError;
-use chrono::{DateTime, FixedOffset};
+use jiff::{civil, tz::TimeZone};
 use xlformula_engine::NoReference;
 use xlformula_engine::NoCustomFunction;
 
 
-let start: DateTime<FixedOffset> = DateTime::parse_from_rfc3339("2019-03-01T02:00:00.000Z").unwrap();
-let end: DateTime<FixedOffset> = DateTime::parse_from_rfc3339("2019-08-30T02:00:00.000Z").unwrap();
+let start = civil::date(2019, 3, 1).at(2, 0, 0, 0).to_zoned_datetime(TimeZone::UTC).unwrap();
+let end = civil::date(2019, 8, 30).at(2, 0, 0, 0).to_zoned_datetime(TimeZone::UTC).unwrap();
 let data_function = |s: String| match s.as_str() {
-    "start" => types::Value::Date(start),
-    "end" => types::Value::Date(end),
+    "start" => types::Value::Date(start.clone()),
+    "end" => types::Value::Date(end.clone()),
     _ => types::Value::Error(types::Error::Value),
 };
 
@@ -259,8 +258,6 @@ Handle blank in calculation:
 use xlformula_engine::calculate;
 use xlformula_engine::parse_formula;
 use xlformula_engine::types;
-use chrono::format::ParseError;
-use chrono::{DateTime, FixedOffset};
 use xlformula_engine::NoReference;
 use xlformula_engine::NoCustomFunction;
 
