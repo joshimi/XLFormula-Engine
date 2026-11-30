@@ -5,7 +5,7 @@ mod operation;
 mod reference;
 
 use self::{
-    display::{show_blank, show_iterator, show_number},
+    display::{show_blank, show_date, show_iterator, show_number},
     iterator::calculate_iterator,
     operation::calculate_operation,
     reference::calculate_reference,
@@ -42,7 +42,7 @@ where
         types::Value::Error(error) => error.to_string(),
         types::Value::Boolean(boolean) => boolean.to_string(),
         types::Value::Iterator(value_vec) => show_iterator(value_vec),
-        types::Value::Date(date) => date.to_string(),
+        types::Value::Date(date) => show_date(&date),
         types::Value::Blank => show_blank::<N>(),
     }
 }

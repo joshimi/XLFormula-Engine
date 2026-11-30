@@ -1,4 +1,4 @@
-use chrono::{DateTime, FixedOffset};
+use jiff::ZonedDateTime;
 use num_traits::{AsPrimitive, Float, FromPrimitive};
 use std::{
     fmt::{Debug, Display},
@@ -119,7 +119,9 @@ where
     Boolean(Boolean),
     Iterator(Vec<Self>),
     Error(Error),
-    Date(DateTime<FixedOffset>),
+    /// A date-time with its UTC offset. Adding or subtracting days keeps the current
+    /// offset, so a day is always 24 hours. Equality, ordering and DAYS use instants.
+    Date(ZonedDateTime),
     Blank,
 }
 

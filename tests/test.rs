@@ -1,10 +1,17 @@
-use chrono::{DateTime, Datelike, Duration, FixedOffset};
+use jiff::{civil, tz::TimeZone, ZonedDateTime};
 use std::{fmt::Debug, str::FromStr};
 use xlformula_engine::{
     calculate, parse_formula,
     types::{self, XlNum},
     NoCustomFunction, NoReference,
 };
+
+fn utc_date(year: i16, month: i8, day: i8) -> ZonedDateTime {
+    civil::date(year, month, day)
+        .at(2, 0, 0, 0)
+        .to_zoned_datetime(TimeZone::UTC)
+        .unwrap()
+}
 
 fn evaluate_formula_number<N>(s: &str) -> N
 where
@@ -810,11 +817,11 @@ fn it_evaluate_iterator_with_diffrent_number_of_entries() {
 
 #[test]
 fn it_evaluate_date() {
-    fn start_date() -> DateTime<FixedOffset> {
-        DateTime::parse_from_rfc3339("2019-03-01T02:00:00.000Z").unwrap()
+    fn start_date() -> ZonedDateTime {
+        utc_date(2019, 3, 1)
     }
-    fn end_date() -> DateTime<FixedOffset> {
-        DateTime::parse_from_rfc3339("2019-08-30T02:00:00.000Z").unwrap()
+    fn end_date() -> ZonedDateTime {
+        utc_date(2019, 8, 30)
     }
     fn data_function<N: XlNum>(s: String) -> types::Value<N> {
         match s.as_str() {
@@ -839,31 +846,31 @@ fn it_evaluate_date() {
         evaluate_formula_date_with_reference,
         "=start + 1",
         Some(&data_function),
-        (start_date() + Duration::days(1)).to_string()
+        "2019-03-02 02:00:00 +00:00"
     );
     test_all_types_with_data!(
         evaluate_formula_date_with_reference,
         "=end-3",
         Some(&data_function),
-        (end_date() - Duration::days(3)).to_string()
+        "2019-08-27 02:00:00 +00:00"
     );
     test_all_types_with_data!(
         evaluate_formula_date_with_reference,
         "=year(end)",
         Some(&data_function),
-        end_date().year().to_string()
+        "2019"
     );
     test_all_types_with_data!(
         evaluate_formula_date_with_reference,
         "=month(end)",
         Some(&data_function),
-        end_date().month().to_string()
+        "8"
     );
     test_all_types_with_data!(
         evaluate_formula_date_with_reference,
         "=day(end)",
         Some(&data_function),
-        end_date().day().to_string()
+        "30"
     );
     test_all_types_with_data!(
         evaluate_formula_date_with_reference,
@@ -1152,8 +1159,7 @@ fn it_evaluates_blanks_in_abs_function() {
 #[test]
 fn it_evaluates_blanks_in_days_function() {
     fn data_function<N: XlNum>(s: String) -> types::Value<N> {
-        let start: DateTime<FixedOffset> =
-            DateTime::parse_from_rfc3339("2019-02-01T02:00:00.000Z").unwrap();
+        let start = utc_date(2019, 2, 1);
         match s.as_str() {
             "start" => types::Value::Date(start),
             "B" => types::Value::Blank,
@@ -1936,10 +1942,8 @@ fn it_evaluates_if_formulas() {
     test_all_types!(evaluate_formula_string, "=IF(\"text\",1,0)", "#VALUE!");
 
     fn data_function<N: XlNum>(s: String) -> types::Value<N> {
-        let date1: DateTime<FixedOffset> =
-            DateTime::parse_from_rfc3339("2019-03-01T02:00:00.000Z").unwrap();
-        let date2: DateTime<FixedOffset> =
-            DateTime::parse_from_rfc3339("2019-08-30T02:00:00.000Z").unwrap();
+        let date1 = utc_date(2019, 3, 1);
+        let date2 = utc_date(2019, 8, 30);
         match s.as_str() {
             "date1" => types::Value::Date(date1),
             "date2" => types::Value::Date(date2),

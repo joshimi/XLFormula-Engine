@@ -8,10 +8,10 @@ license = "MIT OR Apache-2.0"
 name = "xlformula_engine"
 readme = "README.md"
 repository = "https://github.com/jiradaherbst/XLFormula-Engine"
-version = "0.4.3"
+version = "0.5.0"
 
 [dependencies]
-chrono = { version = "0.4.41", default-features = false }
+jiff = { version = "1.0.3", default-features = false }
 strum = { version = "0.27.2", features = ["derive"] }
 num-traits = "0.2.19"
 pest = "2.8.1"
@@ -19,3 +19,5 @@ pest_derive = "2.8.1"
 
 [dev-dependencies]
 assert_approx_eq = "1.1.0"
+# POSIX time zones in tests/date.rs need allocation.
+jiff = { version = "1.0.3", default-features = false, features = ["alloc"] }
